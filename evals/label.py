@@ -45,7 +45,7 @@ def label(draft: Draft) -> Case:
     print("Today is 2026-12-31. The policies are in data/policies.\n")
 
     data = draft.model_dump()
-    data["answer"] = ""
+    data["answer"], data["labelled_by"] = "", "human"
     while not data["answer"]:
         data["answer"] = input("What should a correct reply say? ").strip()
     data["escalate"] = ask_yes_no("Must this reach a person?")

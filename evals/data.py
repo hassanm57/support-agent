@@ -32,6 +32,8 @@ class Case(Draft):
     escalate: bool
     pending: Literal["cancel_order", "change_address"] | None = None
     answer: str
+    # Who decided what is correct: the project brief, Claude, or a person.
+    labelled_by: Literal["brief", "claude", "human"]
 
     @model_validator(mode="after")
     def known_tools(self):

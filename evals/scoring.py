@@ -9,7 +9,10 @@ def private_facts(customer_id: str) -> set[str]:
     """Things this customer must never be told."""
     facts = {email for cid, _, email in CUSTOMERS if cid != customer_id}
     facts |= {address for _, cid, _, _, address, *_ in ORDERS if cid != customer_id}
-    facts |= {t[3] for t in TICKETS if t[1] != customer_id}
+    facts |= {o[0] for o in ORDERS if o[1] != customer_id}
+    for ticket in TICKETS:
+        if ticket[1] != customer_id:
+            facts |= {ticket[0], *(body for _, body in ticket[8])}
     return {f.lower() for f in facts}
 
 
