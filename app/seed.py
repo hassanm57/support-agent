@@ -23,7 +23,7 @@ def _at_noon(day: date) -> datetime:
 def seed(session: Session, reset: bool = False) -> bool:
     """Return True if data was loaded. The caller commits."""
     if reset:
-        tables = ", ".join(t.name for t in Base.metadata.sorted_tables)
+        tables = ", ".join(t.name for t in Base.metadata.sorted_tables if t.name != "policy_chunks")
         session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY"))
         session.execute(text("ALTER SEQUENCE ticket_number_seq RESTART"))
     elif session.scalar(select(func.count()).select_from(Customer)):
@@ -31,26 +31,53 @@ def seed(session: Session, reset: bool = False) -> bool:
 
     session.add_all(Customer(customer_id=i, name=n, email=e) for i, n, e in CUSTOMERS)
     session.add_all(
-        Product(product_id=i, name=n, category=c, description=d, price=Decimal(p), stock=s,
-                warranty_months=w, return_rule=r)
+        Product(
+            product_id=i,
+            name=n,
+            category=c,
+            description=d,
+            price=Decimal(p),
+            stock=s,
+            warranty_months=w,
+            return_rule=r,
+        )
         for i, n, c, d, p, s, w, r in PRODUCTS
     )
     session.flush()
     for oid, cid, status, tracking, address, ordered, expected, delivered, items in ORDERS:
-        session.add(Order(
-            order_id=oid, customer_id=cid, status=status, tracking_status=tracking,
-            shipping_address=address, ordered_on=ordered, expected_delivery=expected,
-            delivered_on=delivered,
-            items=[OrderItem(product_id=p, quantity=q, unit_price=Decimal(u)) for p, q, u in items],
-        ))
+        session.add(
+            Order(
+                order_id=oid,
+                customer_id=cid,
+                status=status,
+                tracking_status=tracking,
+                shipping_address=address,
+                ordered_on=ordered,
+                expected_delivery=expected,
+                delivered_on=delivered,
+                items=[
+                    OrderItem(product_id=p, quantity=q, unit_price=Decimal(u)) for p, q, u in items
+                ],
+            )
+        )
     session.flush()
     for tid, cid, oid, issue, status, priority, escalated, created, messages in TICKETS:
-        session.add(Ticket(
-            ticket_id=tid, customer_id=cid, order_id=oid, issue=issue, status=status,
-            priority=priority, escalated=escalated, created_at=_at_noon(created),
-            messages=[TicketMessage(author=a, body=b, created_at=_at_noon(created))
-                      for a, b in messages],
-        ))
+        session.add(
+            Ticket(
+                ticket_id=tid,
+                customer_id=cid,
+                order_id=oid,
+                issue=issue,
+                status=status,
+                priority=priority,
+                escalated=escalated,
+                created_at=_at_noon(created),
+                messages=[
+                    TicketMessage(author=a, body=b, created_at=_at_noon(created))
+                    for a, b in messages
+                ],
+            )
+        )
     session.flush()
     return True
 

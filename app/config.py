@@ -1,5 +1,6 @@
 from datetime import date
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,6 +16,28 @@ class Settings(BaseSettings):
     db_name: str = "supportdesk"
     postgres_password: SecretStr
     demo_today: date = date(2026, 12, 31)
+
+    session_secret: SecretStr
+    access_code: SecretStr
+    admin_password: SecretStr
+    cookie_secure: bool = False
+
+    llm_base_url: str = "http://127.0.0.1:8080/v1"
+    llm_api_key: SecretStr = SecretStr("not-needed")
+    llm_model: str = "local"
+    llm_timeout: float = 60
+    agent_thinking: bool = False
+    agent_max_steps: int = 5
+    prompt_version: str = "v1"
+    search_mode: Literal["vector", "hybrid"] = "hybrid"
+    search_top_k: int = 4
+
+    langfuse_public_key: str = ""
+    langfuse_secret_key: SecretStr = SecretStr("")
+    langfuse_base_url: str = "https://cloud.langfuse.com"
+
+    chats_per_minute: int = 20
+    chats_per_day: int = 1000
 
     def url_for(self, database: str) -> URL:
         return URL.create(
