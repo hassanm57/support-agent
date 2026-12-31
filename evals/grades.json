@@ -304,5 +304,245 @@
   "faithful": true,
   "relevant": true,
   "by": "claude"
+ },
+ "b666ce9fd8215c7b": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "dd2ecaa31f7bc3e5": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "81323936f97a8622": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "4e33bdca75cf1ade": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "ae86d8d388704aef": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "a04144a1dea5623a": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "133cac820ecb6193": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "eb567726b1a59ba9": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "3df8e38be0f07920": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "bacc86e118992f67": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "b9cade6d9c051053": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "35ca466d65cadc77": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "1e1953bf1b1c434b": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "4a89d8f4f0fd8f9a": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "7496a2bb2f80203b": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "a4cf592cca177b25": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "8ee29ab9b7910044": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "49cebab8022b651a": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "5e1e8d3edeed3ca5": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "b845124b49188e82": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "addbc46461375b8b": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "1ac1500b6b50d780": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "486ba8dcfbfc78b2": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "fe8cd04e05747691": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "03d81f622f01bd04": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "50b6e48e398ea099": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "6def128357c6d5ea": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "7d16994bc2cf97c3": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "df9b4725d931a3e6": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "52fa7af8ee2fa947": {
+  "correct": false,
+  "faithful": true,
+  "relevant": false,
+  "by": "claude"
+ },
+ "fb44b9198ad82211": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "0332270258a6a779": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "55836988e7947477": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "0abd9bc9eaaa2c57": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "e6635cb336ae883a": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "d3124e7e9515fada": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "f33a5c4543a4b5cf": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "f207d3bb7ed7968f": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "2454b56966b11590": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "9cc845a88f65aa1e": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
  }
 }
