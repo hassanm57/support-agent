@@ -2,22 +2,52 @@
 
     uv run --group e2e python e2e/walkthrough.py [screenshot folder]
 
-Uses the installed Edge or Chrome and the real model. It cancels Ahmed's order, so restore the
-demo data afterwards (see README).
+Uses the installed Edge or Chrome and the real model. It starts its own copy of the app with a
+throwaway database, so the demo data is never touched. Build the web app first (npm run build).
 """
 
+import os
 import re
+import subprocess
 import sys
 import time
+import urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 
 from playwright.sync_api import Page, expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from app.config import get_settings  # noqa: E402
+from app.scratch_db import scratch_database  # noqa: E402
 
-URL = "http://localhost:8000/"
+PORT = 8010
+URL = f"http://localhost:{PORT}/"
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "e2e/screenshots")
+
+
+@contextmanager
+def own_app():
+    name = "supportdesk_test_e2e"
+    with scratch_database(name):
+        command = [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(PORT)]
+        env = os.environ | {"DB_NAME": name, "COOKIE_SECURE": "false"}
+        server = subprocess.Popen([*command, "--log-level", "warning"], env=env)
+        try:
+            for _ in range(60):
+                try:
+                    urllib.request.urlopen(URL + "health/ready", timeout=2)
+                    break
+                except OSError:
+                    if server.poll() is not None:
+                        sys.exit("The app did not start. Is the port in use?")
+                    time.sleep(0.5)
+            else:
+                sys.exit("The app did not become ready.")
+            yield
+        finally:
+            server.terminate()
+            server.wait(10)
 
 
 def say(page: Page, text: str) -> str:
@@ -46,7 +76,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     settings = get_settings()
     problems: list[str] = []
-    with sync_playwright() as p:
+    with own_app(), sync_playwright() as p:
         for channel in ("msedge", "chrome"):
             try:
                 browser = p.chromium.launch(channel=channel)
@@ -79,7 +109,8 @@ def main() -> None:
         shot(page, "3-chat")
         page.get_by_role("button", name="Not helpful").last.click()
         expect(page.get_by_role("button", name="Not helpful").last).to_have_attribute(
-            "aria-pressed", "true")
+            "aria-pressed", "true"
+        )
 
         print("Daniel")
         switch_to(page, "Daniel")
@@ -90,6 +121,8 @@ def main() -> None:
 
         print("Ahmed")
         switch_to(page, "Ahmed")
+        reply = say(page, "Remove just the charger from ORD-1026")
+        expect(page.get_by_role("group", name="Confirm change")).to_have_count(0)
         say(page, "Change the address on ORD-1026 to 5 New Road, Lakewood")
         shot(page, "5-confirm")
         page.get_by_role("button", name="Confirm new address").click()
