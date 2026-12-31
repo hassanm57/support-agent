@@ -96,7 +96,7 @@ def main() -> None:
     parser.add_argument("--search", choices=["vector", "hybrid"])
     parser.add_argument("--top-k", type=int)
     parser.add_argument("--no-auto-context", action="store_true")
-    parser.add_argument("--chunking", choices=["section", "document"], default="section")
+    parser.add_argument("--chunking", choices=["section", "document"], default="document")
     parser.add_argument("--gate", action="store_true")
     parser.add_argument("--save-baseline", action="store_true")
     args = parser.parse_args()

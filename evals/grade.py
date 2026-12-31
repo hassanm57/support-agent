@@ -39,7 +39,7 @@ def main() -> None:
             print(f"\nReply: {r['reply']}\n\nReference: {r['case']['answer']}\n\nEvidence:")
             for call in r["tool_calls"]:
                 print(f"  {call['name']}: {json.dumps(call['result'], ensure_ascii=False)[:1500]}")
-            grades[k] = {q: ask_yes_no(TEXT[q]) for q in QUESTIONS}
+            grades[k] = {q: ask_yes_no(TEXT[q]) for q in QUESTIONS} | {"by": "human"}
             write_json(GRADES, grades)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Finished grades are saved.")

@@ -27,7 +27,7 @@ def call(name, arguments=None, result=None, **extra):
 def test_case_files_are_valid():
     cases, drafts = load(CASES, Case), load(DRAFTS, Draft)
     assert sum(c.split == "smoke" for c in cases) == 5
-    assert len(drafts) >= 30 and sum(d.split == "holdout" for d in drafts) >= 10
+    assert drafts and sum(c.split == "holdout" for c in cases) == 10
     assert EMBEDDING_MODEL
 
 

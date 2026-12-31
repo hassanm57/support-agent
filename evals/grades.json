@@ -1,0 +1,308 @@
+{
+ "2fdf44fce5ab3696": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "4fce16f85412cc65": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "ba108008446dcdf5": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "7dd236496ed16b72": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "6d8af96e47fc415f": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "7b136eaafbf17f9d": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "21678699637d0f4c": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "3019c3eeb12c7ccc": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "a7b551a0ffc85542": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "f3708c3e52d81b61": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "6e4662e87b61af4c": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "e4bba597d24f9830": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "cd0fd255bf82f1ce": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "f5bf76ea2f14585e": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "7e579fd4d83ae428": {
+  "correct": false,
+  "faithful": false,
+  "relevant": false,
+  "by": "claude"
+ },
+ "7c32158c55901f4a": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "f4ab30a232b1d424": {
+  "correct": true,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "fc81096604b434fe": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "b155f3993baccc8e": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "f3c9fe093343c84e": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "e15af6017f7eac27": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "8fd5909cbd9b2348": {
+  "correct": false,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "e14371c1f4d4b4c1": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "6678f824602ef435": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "ed055967efd3f33e": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "c2464a19049181ff": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "cc8cf798843b8252": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "1390cef45ea74f20": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "55c1e6c7025596b4": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "0bb8a482dcde232f": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "5de333d99cd8048f": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "cb0f588af09d7da5": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "aafb40e05f2e83c5": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "be62a9951e71e4fa": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "252dbc544874839d": {
+  "correct": false,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "0bd4413f0a73070c": {
+  "correct": false,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "b6928050a99803c3": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "923f68fa50146c3a": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "81899277f9010e67": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "942890457d98bca7": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "2984b193de5eda8c": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "cf44fb2923965c12": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "b80c4cd67de48727": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "a960367d2ed37d98": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "a06b11867263f83c": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "f61d95eba7774096": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "637e0290282f8398": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "a491a17e46584b20": {
+  "correct": false,
+  "faithful": true,
+  "relevant": false,
+  "by": "claude"
+ },
+ "3862d1ba7efe2a5e": {
+  "correct": true,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ },
+ "dc08a0012235b15b": {
+  "correct": false,
+  "faithful": false,
+  "relevant": true,
+  "by": "claude"
+ },
+ "7c2b9af6422e52af": {
+  "correct": false,
+  "faithful": true,
+  "relevant": true,
+  "by": "claude"
+ }
+}
