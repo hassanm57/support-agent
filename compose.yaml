@@ -20,12 +20,20 @@ services:
   migrate:
     build: .
     image: supportdesk-api
-    command: ["sh", "-c", "alembic upgrade head && python -m app.seed"]
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seed && python -m app.ingest"]
     environment: &app-env
       DB_HOST: db
       DB_PORT: 5432
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
       DEMO_TODAY: ${DEMO_TODAY:-2026-12-31}
+      SESSION_SECRET: ${SESSION_SECRET:?set it in .env}
+      ACCESS_CODE: ${ACCESS_CODE:?set it in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set it in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      LLM_BASE_URL: ${LLM_BASE_URL:?set it in .env}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
     depends_on:
       db: { condition: service_healthy }
 
