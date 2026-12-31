@@ -28,7 +28,9 @@ class Settings(BaseSettings):
     llm_timeout: float = 60
     agent_thinking: bool = False
     agent_max_steps: int = 5
-    prompt_version: str = "v1"
+    prompt_version: str = "v2"
+    # Always show the model the customer's orders and matching policies.
+    auto_context: bool = True
     search_mode: Literal["vector", "hybrid"] = "hybrid"
     search_top_k: int = 4
 

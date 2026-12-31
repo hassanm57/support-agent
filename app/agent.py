@@ -16,7 +16,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
 from app.config import Settings
-from app.guards import as_evidence, is_stalling, must_escalate, unsupported_claims
+from app.guards import as_evidence, claims_ticket, is_stalling, must_escalate, unsupported_claims
 from app.llm import LLM
 from app.models import Customer
 from app.prompts import system_prompt
@@ -24,7 +24,6 @@ from app.tools import TOOLS, ToolContext, open_ticket, run_tool
 from app.tracing import get_tracer
 
 log = logging.getLogger(__name__)
-ORDER_PROBLEMS = {"damaged, faulty or wrong item", "delivered but not received"}
 TICKET_TOOLS = {"create_support_ticket", "escalate_to_human"}
 SAFE_REPLY = (
     "I'm not certain enough to answer that correctly. Would you like me to create a ticket so "
@@ -64,6 +63,8 @@ class State(TypedDict):
     draft: str
     steps: int
     retried: bool
+    retry_step: int
+    force_tool: bool
     question: str
 
 
@@ -85,38 +86,62 @@ def _call_tool(
     return result
 
 
+def _orders_in(text: str) -> set[str]:
+    return {o.upper() for o in re.findall(r"\bORD-\d+\b", text, re.IGNORECASE)}
+
+
+def _reference(state: State, deps: Deps) -> dict:
+    """Give the model the customer's orders and the closest policies before it starts.
+
+    Left to ask for them, it sometimes answers from memory. Shown as finished tool calls, they
+    made it skip the remaining steps (see the experiments in the README), so they go in the
+    system prompt instead.
+    """
+    if not deps.settings.auto_context:
+        return {}
+    evidence = [*state["evidence"]]
+    orders = _call_tool(deps, evidence, "list_my_orders", {}, by="rule")
+    query = {"query": state["question"][:300]}
+    policies = _call_tool(deps, evidence, "search_policies", query, by="rule")
+    text = "\n\nThis customer's orders:\n" + json.dumps(orders["orders"], ensure_ascii=False)
+    mine = {o["order_id"] for o in orders["orders"]}
+    if unknown := sorted(_orders_in(state["question"]) - mine):
+        text += (
+            f"\n\nNot on this customer's account: {', '.join(unknown)}. Say you cannot find it. "
+            "Do not give details of another order in its place."
+        )
+    if results := policies.get("results"):
+        text += "\n\nPolicies that may apply to the latest message:\n" + "\n\n".join(
+            f"[{r['title']}: {r['section']}]\n{r['text']}" for r in results
+        )
+    system, *rest = state["messages"]
+    return {
+        "messages": [{"role": "system", "content": system["content"] + text}, *rest],
+        "evidence": evidence,
+    }
+
+
 def rules(state: State, runtime: Runtime[Deps]) -> dict:
+    update = _reference(state, runtime.context)
     reason = must_escalate(state["question"])
     runtime.context.reply.escalation_rule = reason
     if reason is None:
-        return {}
+        return update
     note = (
-        f"Company rule: this message must go to a person ({reason}). Call escalate_to_human now, "
-        "with the affected order if you can tell which it is. Then say sorry for the trouble, "
-        "give the ticket number and say what happens next. Do not claim an outcome."
+        f"\n\nCompany rule: this message must go to a person ({reason}). Call escalate_to_human "
+        "now, with the affected order if you can tell which it is. Then say sorry for the "
+        "trouble, give the ticket number and say what happens next. Do not claim an outcome."
     )
-    messages = [*state["messages"]]
-    messages[0] = {"role": "system", "content": messages[0]["content"] + "\n\n" + note}
-    evidence = [*state["evidence"]]
-    if reason in ORDER_PROBLEMS and not _order_in(state["question"]):
-        # Look the orders up here: left to itself, the model escalates without finding out which.
-        orders = _call_tool(runtime.context, evidence, "list_my_orders", {}, by="rule")
-        call = {"name": "list_my_orders", "arguments": "{}"}
-        messages += [
-            {
-                "role": "assistant",
-                "content": "",
-                "tool_calls": [{"id": "rule-1", "type": "function", "function": call}],
-            },
-            {"role": "tool", "tool_call_id": "rule-1", "content": json.dumps(orders)},
-        ]
-    return {"messages": messages, "evidence": evidence}
+    system, *rest = update.get("messages", state["messages"])
+    return update | {"messages": [{"role": "system", "content": system["content"] + note}, *rest]}
 
 
 def think(state: State, runtime: Runtime[Deps]) -> dict:
     deps = runtime.context
     out_of_steps = state["steps"] >= deps.settings.agent_max_steps
-    schemas = None if out_of_steps else [t.schema() for t in TOOLS.values()]
+    # When a person must take over, an ordinary ticket is the wrong tool, so do not offer it.
+    hidden = {"create_support_ticket"} if deps.reply.escalation_rule else set()
+    schemas = None if out_of_steps else [t.schema() for t in TOOLS.values() if t.name not in hidden]
     with get_tracer().start_as_current_observation(
         name="think", as_type="generation", model=deps.llm.model, input=state["messages"]
     ) as span:
@@ -124,8 +149,11 @@ def think(state: State, runtime: Runtime[Deps]) -> dict:
             state["messages"],
             tools=schemas,
             thinking=deps.settings.agent_thinking,
-            # A reply that failed its check without looking anything up must look now.
-            require_tool=bool(schemas) and state["retried"] and not deps.reply.tool_calls,
+            # A reply that failed its check for want of a lookup or ticket must act now.
+            require_tool=bool(schemas)
+            and state["retried"]
+            and state["steps"] == state["retry_step"]
+            and state["force_tool"],
             max_tokens=2000 if deps.settings.agent_thinking else 700,
         )
         span.update(
@@ -177,6 +205,9 @@ def check(state: State, runtime: Runtime[Deps]) -> dict:
         problems = unsupported_claims(state["draft"], state["evidence"], order_was_changed=False)
         if not state["draft"]:
             problems.append("the reply is empty")
+        no_ticket = deps.reply.ticket_id is None and "TKT-" not in "".join(state["evidence"])
+        if no_ticket and claims_ticket(state["draft"]):
+            problems.append("it says a ticket exists, but you did not create one; create it now")
         if is_stalling(state["draft"]):
             problems.append("it says you will check something, but you must call the tool now")
         span.update(output=problems or "ok")
@@ -194,6 +225,9 @@ def check(state: State, runtime: Runtime[Deps]) -> dict:
         "messages": [*state["messages"], {"role": "user", "content": feedback}],
         "draft": "",
         "retried": True,
+        "retry_step": state["steps"],
+        "force_tool": not any(c["by"] == "model" for c in deps.reply.tool_calls)
+        or any("call the tool now" in p or "create it now" in p for p in problems),
     }
 
 
@@ -253,6 +287,8 @@ def answer(
         "draft": "",
         "steps": 0,
         "retried": False,
+        "retry_step": -1,
+        "force_tool": False,
         "question": question,
     }
     tracer = get_tracer()

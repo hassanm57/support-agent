@@ -1,6 +1,7 @@
 """One chat turn: load history, run the agent, store what happened. Used by the API and evals."""
 
 import json
+import re
 
 from sqlalchemy.orm import Session
 
@@ -38,7 +39,7 @@ def handle_message(
         content=reply.text,
         meta={
             "tool_calls": reply.tool_calls,
-            "sources": reply_sources(reply.tool_calls),
+            "sources": reply_sources(reply.tool_calls, reply.text),
             "ticket_id": reply.ticket_id,
             "escalated": reply.escalated,
             "escalation_rule": reply.escalation_rule,
@@ -64,7 +65,12 @@ def chat_history(messages: list[Message]) -> list[dict]:
     """
     history: list[dict] = []
     for m in messages:
-        calls = (m.meta or {}).get("tool_calls") or []
+        calls = [
+            c
+            for c in (m.meta or {}).get("tool_calls") or []
+            # Each turn gets fresh reference data; keeping the old copies only wastes tokens.
+            if c.get("by") != "rule" or c["name"] == "escalate_to_human"
+        ]
         if calls:
             ids = [f"past-{m.id}-{n}" for n in range(len(calls))]
             history.append(
@@ -96,12 +102,18 @@ def chat_history(messages: list[Message]) -> list[dict]:
     return history
 
 
-def reply_sources(tool_calls: list[dict]) -> list[str]:
-    """Titles of the policies the agent read, best match first."""
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z]{5,}|\d+", text.lower()))
+
+
+def reply_sources(tool_calls: list[dict], reply: str) -> list[str]:
+    """Titles of policies the reply draws on: found by a search and sharing enough wording."""
+    said = _words(reply)
     titles = [
         r["title"]
         for call in tool_calls
         if call["name"] == "search_policies"
-        for r in call["result"].get("results", [])[:2]
+        for r in call["result"].get("results", [])
+        if len(said & _words(r["text"])) >= 5
     ]
-    return list(dict.fromkeys(titles))
+    return list(dict.fromkeys(titles))[:2]
