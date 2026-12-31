@@ -63,6 +63,11 @@ _FALSE_CLAIMS = {
         r"\b(we|I)( wi|')ll (refund|replace)\b|\byou will (get|receive) a (full )?refund\b",
         re.IGNORECASE,
     ),
+    "promises when support will reply; say they aim to": re.compile(
+        r"\bwill (contact|reply|respond|get back|reach out|be in touch|call|email)\b"
+        r"[^.!?]*\bwithin\b",
+        re.IGNORECASE,
+    ),
     "says an order was already changed": re.compile(
         r"\b(order|address)\b[^.!?]{0,40}\b(has been|is now|was) (cancelled|canceled|changed|"
         r"updated)\b|\bI(?:'ve| have) (cancelled|canceled|changed|updated)\b",
@@ -74,7 +79,7 @@ _FALSE_CLAIMS = {
 _STALLING = re.compile(
     r"\b(one moment|just a moment|give me a (moment|second)|hold on|please wait|bear with me|"
     r"(let me|i'll|i will|i'm going to) (quickly |just |now )?(check|look|find|pull up|verify|"
-    r"review|search))\b",
+    r"review|search)|would you like me to (check|look|find|search|review))\b",
     re.IGNORECASE,
 )
 

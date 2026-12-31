@@ -37,6 +37,7 @@ class LLM(Protocol):
         thinking: bool = False,
         max_tokens: int = 700,
         temperature: float = 0,
+        require_tool: bool = False,
     ) -> LLMResult: ...
 
 
@@ -46,7 +47,14 @@ class LocalLLM:
         self._client = OpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=1)
 
     def chat(
-        self, messages, tools=None, schema=None, thinking=False, max_tokens=700, temperature=0
+        self,
+        messages,
+        tools=None,
+        schema=None,
+        thinking=False,
+        max_tokens=700,
+        temperature=0,
+        require_tool=False,
     ) -> LLMResult:
         request: dict[str, Any] = {
             "model": self.model,
@@ -57,6 +65,8 @@ class LocalLLM:
         }
         if tools:
             request["tools"] = tools
+            if require_tool:
+                request["tool_choice"] = "required"
         if schema:
             request["response_format"] = {
                 "type": "json_schema",

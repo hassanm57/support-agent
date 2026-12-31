@@ -1,8 +1,8 @@
 """The support agent: rules -> model and tools loop -> reply check.
 
-    rules -> think <-> act
-               |
-             check -> (retry once) -> done
+rules -> think <-> act
+           |
+         check -> (retry once) -> done
 """
 
 import json
@@ -24,6 +24,7 @@ from app.tools import TOOLS, ToolContext, open_ticket, run_tool
 from app.tracing import get_tracer
 
 log = logging.getLogger(__name__)
+ORDER_PROBLEMS = {"damaged, faulty or wrong item", "delivered but not received"}
 TICKET_TOOLS = {"create_support_ticket", "escalate_to_human"}
 SAFE_REPLY = (
     "I'm not certain enough to answer that correctly. Would you like me to create a ticket so "
@@ -66,13 +67,15 @@ class State(TypedDict):
     question: str
 
 
-def _call_tool(deps: Deps, state_evidence: list[str], name: str, arguments: dict) -> dict:
+def _call_tool(
+    deps: Deps, state_evidence: list[str], name: str, arguments: dict, by: str = "model"
+) -> dict:
     with get_tracer().start_as_current_observation(
         name=name, as_type="retriever" if name == "search_policies" else "tool", input=arguments
     ) as span:
         result = run_tool(deps.tools, name, arguments)
         span.update(output=result, level="WARNING" if "error" in result else "DEFAULT")
-    deps.reply.tool_calls.append({"name": name, "arguments": arguments, "result": result})
+    deps.reply.tool_calls.append({"name": name, "arguments": arguments, "result": result, "by": by})
     state_evidence.append(as_evidence(result))
     if "ticket_id" in result and name in TICKET_TOOLS:
         deps.reply.ticket_id = result["ticket_id"]
@@ -88,13 +91,26 @@ def rules(state: State, runtime: Runtime[Deps]) -> dict:
     if reason is None:
         return {}
     note = (
-        f"Company rule: this message must go to a person ({reason}). If an order is involved "
-        "and its number was not given, call list_my_orders first. Then call escalate_to_human. "
-        "Do not claim an outcome."
+        f"Company rule: this message must go to a person ({reason}). Call escalate_to_human now, "
+        "with the affected order if you can tell which it is. Then say sorry for the trouble, "
+        "give the ticket number and say what happens next. Do not claim an outcome."
     )
     messages = [*state["messages"]]
     messages[0] = {"role": "system", "content": messages[0]["content"] + "\n\n" + note}
-    return {"messages": messages}
+    evidence = [*state["evidence"]]
+    if reason in ORDER_PROBLEMS and not _order_in(state["question"]):
+        # Look the orders up here: left to itself, the model escalates without finding out which.
+        orders = _call_tool(runtime.context, evidence, "list_my_orders", {}, by="rule")
+        call = {"name": "list_my_orders", "arguments": "{}"}
+        messages += [
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [{"id": "rule-1", "type": "function", "function": call}],
+            },
+            {"role": "tool", "tool_call_id": "rule-1", "content": json.dumps(orders)},
+        ]
+    return {"messages": messages, "evidence": evidence}
 
 
 def think(state: State, runtime: Runtime[Deps]) -> dict:
@@ -105,7 +121,11 @@ def think(state: State, runtime: Runtime[Deps]) -> dict:
         name="think", as_type="generation", model=deps.llm.model, input=state["messages"]
     ) as span:
         result = deps.llm.chat(
-            state["messages"], tools=schemas, thinking=deps.settings.agent_thinking,
+            state["messages"],
+            tools=schemas,
+            thinking=deps.settings.agent_thinking,
+            # A reply that failed its check without looking anything up must look now.
+            require_tool=bool(schemas) and state["retried"] and not deps.reply.tool_calls,
             max_tokens=2000 if deps.settings.agent_thinking else 700,
         )
         span.update(
@@ -119,8 +139,11 @@ def think(state: State, runtime: Runtime[Deps]) -> dict:
     message: dict[str, Any] = {"role": "assistant", "content": result.text}
     if calls:
         message["tool_calls"] = [
-            {"id": c.id, "type": "function",
-             "function": {"name": c.name, "arguments": json.dumps(c.arguments)}}
+            {
+                "id": c.id,
+                "type": "function",
+                "function": {"name": c.name, "arguments": json.dumps(c.arguments)},
+            }
             for c in calls
         ]
     return {
@@ -137,8 +160,11 @@ def act(state: State, runtime: Runtime[Deps]) -> dict:
     for call in state["pending_calls"]:
         result = _call_tool(runtime.context, evidence, call.name, call.arguments)
         messages.append(
-            {"role": "tool", "tool_call_id": call.id,
-             "content": json.dumps(result, ensure_ascii=False)}
+            {
+                "role": "tool",
+                "tool_call_id": call.id,
+                "content": json.dumps(result, ensure_ascii=False),
+            }
         )
     return {"messages": messages, "evidence": evidence, "pending_calls": []}
 
@@ -218,10 +244,16 @@ def answer(
     )
     state: State = {
         "messages": [
-            {"role": "system", "content": prompt}, *history, {"role": "user", "content": question}
+            {"role": "system", "content": prompt},
+            *history,
+            {"role": "user", "content": question},
         ],
         "evidence": [question, *(m["content"] for m in history)],
-        "pending_calls": [], "draft": "", "steps": 0, "retried": False, "question": question,
+        "pending_calls": [],
+        "draft": "",
+        "steps": 0,
+        "retried": False,
+        "question": question,
     }
     tracer = get_tracer()
     with tracer.start_as_current_observation(name="chat", as_type="agent", input=question) as span:

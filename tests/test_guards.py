@@ -69,6 +69,7 @@ def test_supported_replies_pass(reply):
         "You will receive a full refund.",
         "Your order has been cancelled.",
         "I've updated your address.",
+        "Someone will contact you within 14 days.",
     ],
 )
 def test_invented_claims_are_caught(reply):
@@ -77,4 +78,5 @@ def test_invented_claims_are_caught(reply):
 
 def test_stalling_is_caught():
     assert is_stalling("I'll check the return policy for your keyboard. One moment please.")
+    assert is_stalling("Would you like me to check the warranty policy?")
     assert not is_stalling("Your order is delayed. Would you like me to create a ticket?")
