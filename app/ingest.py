@@ -1,4 +1,4 @@
-"""Load data/policies into the search index: python -m app.ingest [--chunking section|document]"""
+"""Load data/policies into the search index: python -m app.ingest [--chunking document|section]"""
 
 import argparse
 import re
@@ -15,7 +15,7 @@ from app.models import PolicyChunk
 POLICY_DIR = Path(__file__).parent.parent / "data" / "policies"
 
 
-def load_chunks(directory: Path = POLICY_DIR, chunking: str = "section") -> list[dict]:
+def load_chunks(directory: Path = POLICY_DIR, chunking: str = "document") -> list[dict]:
     chunks = []
     for path in sorted(directory.glob("*.md")):
         _, front, body = path.read_text(encoding="utf-8").split("---\n", 2)
@@ -42,7 +42,7 @@ def load_chunks(directory: Path = POLICY_DIR, chunking: str = "section") -> list
     return chunks
 
 
-def ingest(session: Session, chunking: str = "section") -> int:
+def ingest(session: Session, chunking: str = "document") -> int:
     chunks = load_chunks(chunking=chunking)
     vectors = search.embed_documents(
         [f"{c['title']} - {c['section']}\n{c['content']}" for c in chunks]
@@ -55,7 +55,7 @@ def ingest(session: Session, chunking: str = "section") -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Rebuild the policy search index.")
-    parser.add_argument("--chunking", choices=["section", "document"], default="section")
+    parser.add_argument("--chunking", choices=["section", "document"], default="document")
     args = parser.parse_args()
     with Session(get_engine()) as session, session.begin():
         print(f"Indexed {ingest(session, args.chunking)} policy chunks.")

@@ -208,6 +208,10 @@ def check(state: State, runtime: Runtime[Deps]) -> dict:
         no_ticket = deps.reply.ticket_id is None and "TKT-" not in "".join(state["evidence"])
         if no_ticket and claims_ticket(state["draft"]):
             problems.append("it says a ticket exists, but you did not create one; create it now")
+        if "```" in state["draft"]:
+            problems.append(
+                "it contains code; politely decline anything that is not ShopEase support"
+            )
         if is_stalling(state["draft"]):
             problems.append("it says you will check something, but you must call the tool now")
         span.update(output=problems or "ok")

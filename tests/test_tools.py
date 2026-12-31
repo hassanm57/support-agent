@@ -171,3 +171,12 @@ def test_very_late_orders_must_be_investigated(ctx_for):
 def test_business_days_skip_weekends():
     assert business_days_late(date(2026, 12, 18), date(2026, 12, 21)) == 1  # Friday to Monday
     assert business_days_late(date(2026, 12, 30), date(2026, 12, 30)) == 0
+
+
+@pytest.mark.parametrize("text", ["Remove just the charger from ORD-1026", "somewhere else please"])
+def test_only_real_addresses_are_proposed(ctx_for, text):
+    arguments = {"order_id": "ORD-1026", "new_address": text}
+    assert (
+        "not a full address"
+        in run_tool(ctx_for("CUS-003"), "request_address_change", arguments)["error"]
+    )

@@ -17,7 +17,7 @@ ROOT = Path(__file__).parent.parent
 
 
 @contextmanager
-def scratch_database(name: str, chunking: str = "section") -> Iterator[Engine]:
+def scratch_database(name: str, chunking: str = "document") -> Iterator[Engine]:
     if not name.startswith(("supportdesk_test", "supportdesk_eval")) or not name.isidentifier():
         raise ValueError(f"Refusing to create and drop a database called {name!r}")
     settings = get_settings()

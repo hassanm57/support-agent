@@ -175,9 +175,9 @@ def test_admin_can_answer_a_ticket(client):
 
 @pytest.mark.parametrize("mode", ["vector", "hybrid"])
 def test_search_never_returns_archived_policies(engine, session, mode):
-    assert session.get(PolicyChunk, "returns-2024-archived#return-window")
+    assert session.get(PolicyChunk, "returns-2024-archived#full-document")
     chunks = search_chunks(session, "return window days of delivery", mode, 20)
-    assert "returns#return-window" in [c.chunk_id for c in chunks]
+    assert "returns#full-document" in [c.chunk_id for c in chunks]
     assert all(c.status == "current" for c in chunks)
     assert search_chunks(session, "'; & | ! :*", mode, 3)  # odd input is harmless
 

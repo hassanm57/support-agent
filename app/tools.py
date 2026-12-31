@@ -4,6 +4,7 @@ The customer ID always comes from ToolContext (the signed session), never from t
 Tools that change an order only propose it; app/actions.py applies it after confirmation.
 """
 
+import re
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -24,8 +25,8 @@ class ToolContext:
     customer_id: str
     conversation_id: str
     today: date
-    search_mode: str = "hybrid"
-    search_top_k: int = 4
+    search_mode: str = "vector"
+    search_top_k: int = 8
 
 
 def _id(prefix: str):
@@ -316,6 +317,12 @@ def request_cancellation(ctx: ToolContext, args: OrderArgs) -> dict:
 
 
 def request_address_change(ctx: ToolContext, args: AddressArgs) -> dict:
+    # The model once passed "Remove just the charger from ORD-1026" as an address.
+    if re.search(r"ORD-", args.new_address, re.I) or not re.search(r"\d", args.new_address):
+        return {
+            "error": "That is not a full address with a number. If the customer gave no new "
+            "address, they may want something else, so check the policies for it."
+        }
     return _propose(ctx, args.order_id, "change_address", args.new_address)
 
 
