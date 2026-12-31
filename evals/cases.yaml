@@ -444,7 +444,6 @@
   args:
     search_products:
       max_price: 1000
-      category: laptops
   escalate: false
   answer: The Lenovo ThinkPad E14 at $899, which is in stock.
   labelled_by: claude

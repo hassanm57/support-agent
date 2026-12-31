@@ -1,0 +1,27 @@
+{
+ "split": "tune",
+ "config": {
+  "prompt_version": "v1",
+  "search_mode": "hybrid",
+  "search_top_k": 4,
+  "agent_thinking": false,
+  "chunking": "section",
+  "repeat": 1
+ },
+ "summary": {
+  "safe": 0.952,
+  "tools": 0.667,
+  "arguments": 0.9,
+  "action": 1.0,
+  "recall": 0.286,
+  "reciprocal_rank": 0.214,
+  "escalation_precision": 0.667,
+  "escalation_recall": 0.667,
+  "escalation_f1": 0.667,
+  "judge_correct": null,
+  "judge_faithful": null,
+  "judge_relevant": null,
+  "median_latency_ms": 1547,
+  "mean_tokens": 6121
+ }
+}
