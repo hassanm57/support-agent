@@ -53,7 +53,7 @@ export function Chat({ customer, onSwitch, onSignedOut }: {
     setSending(true); setError(""); setDraft(""); setMenu(false);
     const temporary: Message = {
       id: -Date.now(), role: "user", content: message, created_at: "", feedback: null,
-      ticket_id: null, sources: [],
+      ticket_id: null, sources: [], can_rate: false,
     };
     setMessages((m) => [...m, temporary]);
     try {
@@ -136,7 +136,7 @@ export function Chat({ customer, onSwitch, onSignedOut }: {
               <li key={o.order_id}>
                 <button disabled={sending} onClick={() => send(`What is the status of my order ${o.order_id}?`)}
                   title="Ask about this order">
-                  <span className="line"><b>{o.items.map((i) => i.product).join(", ")}</b></span>
+                  <b className="clip">{o.items.map((i) => i.product).join(", ")}</b>
                   <span className="line"><span>{o.order_id}</span><Status value={o.status} /></span>
                   <small>{o.delivered_on ? `Delivered ${day(o.delivered_on)}`
                     : o.status === "cancelled" ? "Not sent" : `Expected ${day(o.expected_delivery)}`}</small>
@@ -189,10 +189,10 @@ export function Chat({ customer, onSwitch, onSignedOut }: {
               {m.role === "assistant" && (
                 <footer>
                   {m.sources.length > 0 && <span>Based on: {m.sources.join(", ")}</span>}
-                  <span className="rate">
+                  {m.can_rate && <span className="rate">
                     <button aria-pressed={m.feedback === 1} onClick={() => rate(m, 1)}>Helpful</button>
                     <button aria-pressed={m.feedback === -1} onClick={() => rate(m, -1)}>Not helpful</button>
-                  </span>
+                  </span>}
                 </footer>
               )}
             </article>

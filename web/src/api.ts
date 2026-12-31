@@ -41,6 +41,7 @@ export interface Ticket {
 export interface Message {
   id: number; role: "user" | "assistant"; content: string; created_at: string;
   feedback: number | null; ticket_id: string | null; sources: string[];
+  can_rate: boolean;
 }
 export interface Action {
   action_id: string; kind: "cancel_order" | "change_address"; order_id: string;
