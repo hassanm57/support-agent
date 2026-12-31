@@ -3,22 +3,14 @@ import os
 import re
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import Session
 
 from app import search
-from app.config import get_settings
-from app.ingest import ingest
 from app.llm import LLMResult, ToolCall
-from app.seed import seed
+from app.scratch_db import rolled_back_session, scratch_database
 
 # A separate database, so tests never touch the demo data. Set TEST_DB_NAME per
 # process to run several test groups at once.
 TEST_DB = os.environ.get("TEST_DB_NAME", "supportdesk_test")
-if not TEST_DB.startswith("supportdesk_test") or not TEST_DB.isidentifier():
-    raise RuntimeError("TEST_DB_NAME must start with 'supportdesk_test'")
 
 
 def fake_embedding(text_: str) -> list[float]:
@@ -53,34 +45,12 @@ class FakeLLM:
 def engine():
     search.embed_query = fake_embedding
     search.embed_documents = lambda texts: [fake_embedding(t) for t in texts]
-    settings = get_settings()
-    admin = create_engine(
-        settings.database_url, isolation_level="AUTOCOMMIT", connect_args={"connect_timeout": 3}
-    )
-    with admin.connect() as conn:
-        conn.execute(text(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)"))
-        conn.execute(text(f"CREATE DATABASE {TEST_DB}"))
-
-    config = Config("alembic.ini")
-    config.attributes["url"] = settings.url_for(TEST_DB)
-    command.upgrade(config, "head")
-
-    test_engine = create_engine(settings.url_for(TEST_DB))
-    with Session(test_engine) as session, session.begin():
-        seed(session)
-        ingest(session)
-    yield test_engine
-    test_engine.dispose()
-    with admin.connect() as conn:
-        conn.execute(text(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)"))
-    admin.dispose()
+    with scratch_database(TEST_DB) as test_engine:
+        yield test_engine
 
 
 @pytest.fixture
 def session(engine):
     """Each test runs in a transaction that is rolled back."""
-    with engine.connect() as conn:
-        transaction = conn.begin()
-        with Session(conn, join_transaction_mode="create_savepoint") as s:
-            yield s
-        transaction.rollback()
+    with rolled_back_session(engine) as s:
+        yield s
