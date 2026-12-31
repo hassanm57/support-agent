@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 
 from app.actions import ActionNotFound, resolve_action
 from app.models import Conversation, Order, PendingAction, Ticket
+from app.policy import business_days_late
 from app.tools import TOOLS, ToolContext, run_tool
 
 TODAY = date(2026, 12, 31)
@@ -158,3 +159,15 @@ def test_new_proposal_replaces_the_old_one(ctx_for, session):
 def test_dispatched_orders_cannot_be_cancelled(ctx_for, order):
     result = run_tool(ctx_for("CUS-006"), "request_cancellation", {"order_id": order})
     assert "only be cancelled while processing" in result["error"]
+
+
+def test_very_late_orders_must_be_investigated(ctx_for):
+    lost = run_tool(ctx_for("CUS-005"), "get_order_details", {"order_id": "ORD-1035"})
+    assert "escalate_to_human" in lost["required_action"]
+    late = run_tool(ctx_for("CUS-001"), "get_order_details", {"order_id": "ORD-1024"})
+    assert late["days_late"] == 1 and "required_action" not in late
+
+
+def test_business_days_skip_weekends():
+    assert business_days_late(date(2026, 12, 18), date(2026, 12, 21)) == 1  # Friday to Monday
+    assert business_days_late(date(2026, 12, 30), date(2026, 12, 30)) == 0

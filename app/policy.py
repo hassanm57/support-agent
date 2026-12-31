@@ -62,6 +62,32 @@ def return_verdict(
     )
 
 
+LOST_AFTER_BUSINESS_DAYS = 5
+
+
+def business_days_late(expected: date, today: date) -> int:
+    """Weekdays since the expected date. Public holidays are not taken into account."""
+    days = max((today - expected).days, 0)
+    return sum((expected + timedelta(days=n)).weekday() < 5 for n in range(1, days + 1))
+
+
+def lateness(order: Order, today: date) -> dict:
+    """Facts about a late order, worded so the model cannot present the old date as a promise."""
+    if order.status not in ("delayed", "shipped") or order.expected_delivery >= today:
+        return {}
+    facts = {
+        "days_late": (today - order.expected_delivery).days,
+        "delivery_note": f"Was due {order.expected_delivery:%d %B}. No new date is known.",
+    }
+    if business_days_late(order.expected_delivery, today) > LOST_AFTER_BUSINESS_DAYS:
+        facts["required_action"] = (
+            f"More than {LOST_AFTER_BUSINESS_DAYS} business days late, so our team must open a "
+            "lost parcel investigation. Call escalate_to_human for this order if the customer is "
+            "asking about it."
+        )
+    return facts
+
+
 def change_blocker(order: Order, action: str) -> str | None:
     """Why an order cannot be cancelled or readdressed, or None if it can."""
     if order.status == "processing":

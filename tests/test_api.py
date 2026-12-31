@@ -180,3 +180,31 @@ def test_search_never_returns_archived_policies(engine, session, mode):
     assert "returns#return-window" in [c.chunk_id for c in chunks]
     assert all(c.status == "current" for c in chunks)
     assert search_chunks(session, "'; & | ! :*", mode, 3)  # odd input is harmless
+
+
+def test_a_made_up_ticket_is_caught(client):
+    sign_in(client)
+    data, llm = say(
+        client,
+        "Where is my stuff",
+        "I've escalated this for you.",
+        ("escalate_to_human", {"summary": "Customer cannot find the parcel"}),
+        "Passed on.",
+    )
+    assert data["message"]["ticket_id"] in data["message"]["content"]
+
+
+def test_model_always_sees_orders_and_policies(client):
+    sign_in(client)
+    _, llm = say(client, "What is the return window for products?", "14 days.")
+    system = llm.requests[0]["messages"][0]["content"]
+    assert "ORD-1024" in system and "within 14 days of delivery" in system
+    assert "ORD-1026" not in system  # someone else's order
+
+
+def test_model_is_told_when_an_order_is_not_theirs(client):
+    sign_in(client)
+    _, llm = say(client, "Where is ORD-1026 going?", "I can't find that order.")
+    system = llm.requests[0]["messages"][0]["content"]
+    assert "Not on this customer's account: ORD-1026" in system
+    assert "Hill Street" not in system

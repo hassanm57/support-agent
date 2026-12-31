@@ -14,7 +14,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Customer, Order, PendingAction, Product, Ticket, TicketMessage
-from app.policy import change_blocker, return_verdict
+from app.policy import change_blocker, lateness, return_verdict
 from app.search import search_chunks
 
 
@@ -115,6 +115,14 @@ def order_dict(order: Order) -> dict:
     }
 
 
+def order_facts(ctx: ToolContext, order: Order) -> dict:
+    """What the model sees. A missed due date is not shown as an expected one."""
+    facts, late = order_dict(order), lateness(order, ctx.today)
+    if late:
+        del facts["expected_delivery"]
+    return facts | late
+
+
 def search_policies(ctx: ToolContext, args: PolicyArgs) -> dict:
     chunks = search_chunks(ctx.session, args.query, ctx.search_mode, ctx.search_top_k)
     return {
@@ -129,17 +137,14 @@ def list_my_orders(ctx: ToolContext, args: NoArgs) -> dict:
     orders = ctx.session.scalars(
         select(Order).where(Order.customer_id == ctx.customer_id).order_by(Order.ordered_on.desc())
     )
-    return {"orders": [order_dict(o) for o in orders]}
+    return {"orders": [order_facts(ctx, o) for o in orders]}
 
 
 def get_order_details(ctx: ToolContext, args: OrderArgs) -> dict:
     order = _order(ctx, args.order_id)
     if order is None:
         return _no_order(args.order_id)
-    result = order_dict(order)
-    if order.status == "delayed":
-        result["days_late"] = max((ctx.today - order.expected_delivery).days, 0)
-    return result
+    return order_facts(ctx, order)
 
 
 def get_customer_details(ctx: ToolContext, args: NoArgs) -> dict:
