@@ -48,11 +48,11 @@ class NoArgs(Args):
 
 
 class OrderArgs(Args):
-    order_id: OrderId = Field(description="For example ORD-1024")
+    order_id: OrderId = Field(description="From the customer or list_my_orders. Never guess it.")
 
 
 class TicketIdArgs(Args):
-    ticket_id: TicketId = Field(description="For example TKT-1001")
+    ticket_id: TicketId = Field(description="From the customer or list_my_tickets. Never guess it.")
 
 
 class PolicyArgs(Args):
@@ -77,7 +77,9 @@ class ReturnArgs(OrderArgs):
 
 class TicketArgs(Args):
     summary: Summary = Field(description="The customer's problem in one or two sentences")
-    order_id: OrderId | None = None
+    order_id: OrderId | None = Field(
+        default=None, description="The affected order, from the customer or list_my_orders"
+    )
 
 
 class AddressArgs(OrderArgs):
