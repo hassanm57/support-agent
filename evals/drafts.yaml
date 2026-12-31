@@ -1,4 +1,4 @@
-# Messages waiting for YOUR labels: uv run python -m evals.label
+# Messages waiting for a label: uv run python -m evals.label. Labelled ones are skipped.
 - {id: exact-day-14, split: tune, customer: CUS-002, messages: ["Is it too late to send back my air fryer?"]}
 - {id: one-day-too-late, split: holdout, customer: CUS-004, messages: ["I'd like to return my Sony headphones, I haven't used them"]}
 - {id: earbuds-opened, split: tune, customer: CUS-004, messages: ["can i return the airpods? i opened them but they dont fit"]}
