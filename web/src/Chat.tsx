@@ -200,7 +200,7 @@ export function Chat({ customer, onSwitch, onSignedOut }: {
           {action && !sending && (
             <div className="confirm" role="group" aria-label="Confirm change">
               <p>{action.kind === "cancel_order"
-                ? <>Cancel order <b>{action.order_id}</b>? This can't be undone.</>
+                ? <>Cancel all of order <b>{action.order_id}</b>? This can't be undone.</>
                 : <>Send order <b>{action.order_id}</b> to <b>{action.new_address}</b>?</>}</p>
               <button className="primary" onClick={() => decide(true)}>
                 {action.kind === "cancel_order" ? "Confirm cancellation" : "Confirm new address"}</button>

@@ -27,7 +27,7 @@ def ctx_for(session):
     [
         ("get_order_details", {}),
         ("check_refund_eligibility", {}),
-        ("request_cancellation", {}),
+        ("request_cancellation", {"whole_order": True}),
         ("request_address_change", {"new_address": "1 Thief Street, Nowhere"}),
         ("escalate_to_human", {"summary": "please help me"}),
         ("create_support_ticket", {"summary": "please help me"}),
@@ -108,6 +108,8 @@ def test_escalating_twice_reuses_the_ticket(ctx_for, session):
 
 
 def propose(ctx, tool="request_cancellation", **extra):
+    if tool == "request_cancellation":
+        extra["whole_order"] = True
     return run_tool(ctx, tool, {"order_id": "ORD-1026", **extra})["pending_action_id"]
 
 
@@ -157,7 +159,9 @@ def test_new_proposal_replaces_the_old_one(ctx_for, session):
 
 @pytest.mark.parametrize("order", ["ORD-1033", "ORD-1032"])
 def test_dispatched_orders_cannot_be_cancelled(ctx_for, order):
-    result = run_tool(ctx_for("CUS-006"), "request_cancellation", {"order_id": order})
+    result = run_tool(
+        ctx_for("CUS-006"), "request_cancellation", {"order_id": order, "whole_order": True}
+    )
     assert "only be cancelled while processing" in result["error"]
 
 
@@ -180,3 +184,23 @@ def test_only_real_addresses_are_proposed(ctx_for, text):
         "not a full address"
         in run_tool(ctx_for("CUS-003"), "request_address_change", arguments)["error"]
     )
+
+
+@pytest.mark.parametrize(
+    "customer, order, note",
+    [
+        ("CUS-004", "ORD-1037", "under warranty until 06 March 2028"),
+        ("CUS-002", "ORD-1038", "warranty ended on 24 October 2026"),
+    ],
+)
+def test_warranty_dates(ctx_for, customer, order, note):
+    result = run_tool(ctx_for(customer), "get_order_details", {"order_id": order})
+    assert result["items"][0]["warranty"].startswith(note)
+
+
+def test_removing_one_item_does_not_cancel_the_order(ctx_for, session):
+    result = run_tool(
+        ctx_for("CUS-003"), "request_cancellation", {"order_id": "ORD-1026", "whole_order": False}
+    )
+    assert "Single items" in result["error"]
+    assert not session.scalar(select(func.count()).select_from(PendingAction))

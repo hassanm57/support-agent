@@ -138,7 +138,7 @@ def test_cancel_and_confirm(client, session):
     data, _ = say(
         client,
         "Cancel ORD-1026",
-        ("request_cancellation", {"order_id": "ORD-1026"}),
+        ("request_cancellation", {"order_id": "ORD-1026", "whole_order": True}),
         "Please press Confirm to cancel it.",
     )
     action = data["pending_action"]

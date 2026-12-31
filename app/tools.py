@@ -15,7 +15,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Customer, Order, PendingAction, Product, Ticket, TicketMessage
-from app.policy import change_blocker, lateness, return_verdict
+from app.policy import change_blocker, lateness, return_verdict, warranty_note
 from app.search import search_chunks
 
 
@@ -83,6 +83,12 @@ class TicketArgs(Args):
     )
 
 
+class CancelArgs(OrderArgs):
+    whole_order: bool = Field(
+        description="False if the customer only wants to remove or change some of the items"
+    )
+
+
 class AddressArgs(OrderArgs):
     new_address: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=8, max_length=300)
@@ -121,6 +127,9 @@ def order_facts(ctx: ToolContext, order: Order) -> dict:
     facts, late = order_dict(order), lateness(order, ctx.today)
     if late:
         del facts["expected_delivery"]
+    for shown, item in zip(facts["items"], order.items, strict=True):
+        if note := warranty_note(order, item, ctx.today):
+            shown["warranty"] = note
     return facts | late
 
 
@@ -195,7 +204,9 @@ def check_refund_eligibility(ctx: ToolContext, args: ReturnArgs) -> dict:
     return {
         "order_id": order.order_id,
         "items": [
-            asdict(return_verdict(order, i, ctx.today, args.opened, args.used)) for i in order.items
+            asdict(return_verdict(order, i, ctx.today, args.opened, args.used))
+            | {"warranty": warranty_note(order, i, ctx.today)}
+            for i in order.items
         ],
         "next_step": "A person must approve every return or refund. Offer to create a ticket.",
     }
@@ -312,7 +323,12 @@ def _propose(ctx: ToolContext, order_id: str, kind: str, new_address: str | None
     }
 
 
-def request_cancellation(ctx: ToolContext, args: OrderArgs) -> dict:
+def request_cancellation(ctx: ToolContext, args: CancelArgs) -> dict:
+    if not args.whole_order:
+        return {
+            "error": "Single items cannot be removed. Tell the customer they can cancel the whole "
+            "order and place a new one, and ask whether they want that."
+        }
     return _propose(ctx, args.order_id, "cancel_order")
 
 
@@ -389,7 +405,7 @@ TOOLS = {
         ),
         Tool(
             request_cancellation,
-            OrderArgs,
+            CancelArgs,
             "Propose cancelling a whole order. The customer must then press Confirm.",
         ),
         Tool(

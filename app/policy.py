@@ -1,5 +1,6 @@
 """ShopEase rules as code. The wording customers see lives in data/policies."""
 
+import calendar
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -60,6 +61,19 @@ def return_verdict(
         f"Delivered {age} days ago; the last day to request a return is {last_day.isoformat()}.",
         note,
     )
+
+
+def warranty_note(order: Order, item: OrderItem, today: date) -> str | None:
+    """Worked out here because the model is unreliable at date arithmetic."""
+    if order.delivered_on is None:
+        return None
+    months = item.product.warranty_months
+    years, month = divmod(order.delivered_on.month - 1 + months, 12)
+    year = order.delivered_on.year + years
+    last_day_of_month = calendar.monthrange(year, month + 1)[1]
+    end = date(year, month + 1, min(order.delivered_on.day, last_day_of_month))
+    state = "under warranty until" if today <= end else "warranty ended on"
+    return f"{state} {end:%d %B %Y} ({months} months from delivery)"
 
 
 LOST_AFTER_BUSINESS_DAYS = 5
