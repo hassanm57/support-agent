@@ -1,0 +1,47 @@
+name: supportdesk
+
+# Ports bind to 127.0.0.1 only; nothing is reachable from the network.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: supportdesk
+      POSTGRES_DB: supportdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "supportdesk"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # One-shot: applies migrations and seeds an empty database, then exits.
+  migrate:
+    build: .
+    image: supportdesk-api
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seed"]
+    environment: &app-env
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+      DEMO_TODAY: ${DEMO_TODAY:-2026-12-31}
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: .
+    image: supportdesk-api
+    environment: *app-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
