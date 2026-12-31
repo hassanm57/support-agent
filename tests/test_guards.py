@@ -17,6 +17,8 @@ from app.guards import claims_ticket, is_stalling, must_escalate, unsupported_cl
         "It\u2019s defective",
         "My lawyer will be in touch",
         "The charger caught fire",
+        "you'll hear from my solicitor",
+        "I want to make a complaint",
         "Tracking says delivered but I never got it",
         "It says delivered. I haven't received anything.",
     ],
@@ -35,6 +37,7 @@ def test_must_escalate(message):
         "How long does my warranty last?",
         "Can I speak to you about headphones?",
         "Please cancel my order",
+        "Can I swap it for a different colour?",
         "When will my order be delivered?",
     ],
 )

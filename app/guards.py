@@ -11,17 +11,19 @@ _RULES = {
         r"^\W*(human|agent|representative)\W*$",
     ],
     "legal or safety matter": [
-        r"\b(lawyer|attorney|lawsuit|sue|suing|legal action|small claims|court|"
+        r"\b(lawyers?|attorneys?|solicitors?|barristers?|"
+        r"ombudsman|lawsuit|sue|suing|legal action|small claims|court|"
         r"consumer protection|trading standards)\b",
         r"\b(caught fire|on fire|smoke|smoking|sparks?|sparking|electric shock|burn(t|ed) (me|my)|"
         r"injur(y|ed))\b",
     ],
+    "formal complaint": [r"\b(formal|official|make a|file a|raise a) complaint\b"],
     "damaged, faulty or wrong item": [
         r"\b(arrived|came|received|got|delivered|is|was|it'?s)\b.{0,40}\b(damaged|broken|cracked|"
         r"shattered|smashed|defective|faulty|dented|dead on arrival)\b",
         r"\b(broken|cracked|shattered|smashed|damaged|defective|faulty)\b.{0,15}\b(screen|item|"
         r"product|laptop|keyboard|headphones|package|parcel|box|unit|on arrival)\b",
-        r"\b(wrong|incorrect|different) (item|product|order|colou?r|size)\b",
+        r"\b(wrong|incorrect) (item|product|order|colou?r|size)\b",
         r"\b(stopped working|won'?t turn on|doesn'?t turn on|does not turn on)\b",
     ],
     "delivered but not received": [
