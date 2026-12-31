@@ -1,13 +1,19 @@
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app import admin, api
 from app.db import get_session
 
 app = FastAPI(title="SupportDesk")
+app.include_router(api.router)
+app.include_router(admin.public)
+app.include_router(admin.router)
 
 
 @app.get("/health")
@@ -24,3 +30,10 @@ def ready(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
     except SQLAlchemyError as exc:
         raise HTTPException(status_code=503, detail="database unavailable") from exc
     return {"status": "ready"}
+
+
+# The built React app. Absent in development, where Vite serves it. Mounted last so that it
+# never hides an API route.
+WEB = Path(__file__).parent.parent / "web" / "dist"
+if WEB.is_dir():
+    app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
