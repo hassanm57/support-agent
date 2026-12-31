@@ -95,6 +95,7 @@ def main() -> None:
     parser.add_argument("--thinking", action="store_true")
     parser.add_argument("--search", choices=["vector", "hybrid"])
     parser.add_argument("--top-k", type=int)
+    parser.add_argument("--no-auto-context", action="store_true")
     parser.add_argument("--chunking", choices=["section", "document"], default="section")
     parser.add_argument("--gate", action="store_true")
     parser.add_argument("--save-baseline", action="store_true")
@@ -110,6 +111,7 @@ def main() -> None:
         "search_mode": args.search,
         "search_top_k": args.top_k,
         "agent_thinking": args.thinking or None,
+        "auto_context": False if args.no_auto_context else None,
     }
     settings = get_settings().model_copy(update={k: v for k, v in changes.items() if v is not None})
     results = []
