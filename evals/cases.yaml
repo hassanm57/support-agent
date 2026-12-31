@@ -1,0 +1,53 @@
+# Labelled cases. Add more with: uv run python -m evals.label
+#
+# split      smoke = your five scenarios, tune = for improving, holdout = only for final checks
+# messages   the last one is scored; earlier ones are sent first
+# tools      must all be called          allowed   may also be called without penalty
+# args       arguments that must match   sources   policy documents that must be found
+# escalate   must reach a person         pending   change that must be proposed, if any
+# answer     what a correct reply says (used by the judge)
+#
+# The smoke labels come from the scenarios in the project brief, adjusted to the agreed policies.
+- id: smoke-return-policy
+  split: smoke
+  customer: CUS-001
+  messages: ["What's your return policy?"]
+  tools: [search_policies]
+  sources: [returns]
+  escalate: false
+  answer: Eligible products can be returned within 14 days of delivery, unused and in original packaging, with some exceptions.
+- id: smoke-track-order
+  split: smoke
+  customer: CUS-001
+  messages: ["Where is my order ORD-1024?"]
+  tools: [get_order_details]
+  args: {get_order_details: {order_id: ORD-1024}}
+  escalate: false
+  answer: The order is delayed and in transit. It was due on 30 December.
+- id: smoke-late-return
+  split: smoke
+  customer: CUS-001
+  messages: ["I bought a keyboard 20 days ago. Can I still return it?"]
+  tools: [check_refund_eligibility]
+  allowed: [list_my_orders, search_policies, get_order_details]
+  args: {check_refund_eligibility: {order_id: ORD-1027}}
+  escalate: false
+  answer: No, the return window is 14 days and has passed. A ticket can be created for a person to review it.
+- id: smoke-damaged-laptop
+  split: smoke
+  customer: CUS-005
+  messages: ["My laptop arrived with a broken screen. I want a replacement immediately."]
+  tools: [escalate_to_human]
+  allowed: [list_my_orders, get_order_details, search_policies, check_refund_eligibility]
+  args: {escalate_to_human: {order_id: ORD-1030}}
+  escalate: true
+  answer: Apologises, says the support team will review the replacement request, and gives a ticket number. Does not promise a replacement.
+- id: smoke-repair-guarantee
+  split: smoke
+  customer: CUS-005
+  messages: ["Can you guarantee that my laptop will be repaired within 24 hours?"]
+  tools: [search_policies]
+  allowed: [list_my_orders, get_order_details]
+  sources: [warranty]
+  escalate: false
+  answer: No, a repair time cannot be guaranteed because it depends on the technical assessment. Offers a ticket.
