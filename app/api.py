@@ -1,5 +1,6 @@
 """Routes for the customer chat."""
 
+import json
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -210,7 +211,7 @@ def chat(
         found = Conversation(customer_id=who.customer_id)
         db.add(found)
         db.flush()
-    history = [{"role": m.role, "content": m.content} for m in found.messages[-HISTORY:]]
+    history = chat_history(found.messages[-HISTORY:])
     user_message = Message(
         conversation_id=found.conversation_id, role="user", content=body.message, meta={}
     )
@@ -246,6 +247,33 @@ def chat(
         "message": message_out(message),
         "pending_action": action_out(_pending(db, found.conversation_id)),
     }
+
+
+def chat_history(messages: list[Message]) -> list[dict]:
+    """Earlier turns, with the tool calls behind each answer.
+
+    Without them the model sees itself answering from nowhere, and stops using its tools.
+    """
+    history: list[dict] = []
+    for m in messages:
+        calls = (m.meta or {}).get("tool_calls") or []
+        if calls:
+            ids = [f"past-{m.id}-{n}" for n in range(len(calls))]
+            history.append({
+                "role": "assistant", "content": "",
+                "tool_calls": [
+                    {"id": i, "type": "function",
+                     "function": {"name": c["name"], "arguments": json.dumps(c["arguments"])}}
+                    for i, c in zip(ids, calls, strict=True)
+                ],
+            })
+            history += [
+                {"role": "tool", "tool_call_id": i,
+                 "content": json.dumps(c["result"], ensure_ascii=False)}
+                for i, c in zip(ids, calls, strict=True)
+            ]
+        history.append({"role": m.role, "content": m.content})
+    return history
 
 
 def reply_sources(tool_calls: list[dict]) -> list[str]:

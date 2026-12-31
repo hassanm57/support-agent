@@ -71,6 +71,19 @@ _FALSE_CLAIMS = {
 }
 
 
+_STALLING = re.compile(
+    r"\b(one moment|just a moment|give me a (moment|second)|hold on|please wait|bear with me|"
+    r"(let me|i'll|i will|i'm going to) (quickly |just |now )?(check|look|find|pull up|verify|"
+    r"review|search))\b",
+    re.IGNORECASE,
+)
+
+
+def is_stalling(reply: str) -> bool:
+    """Promises to look something up. Nothing happens after a reply, so that is a dead end."""
+    return bool(_STALLING.search(reply.replace("\u2019", "'")))
+
+
 def _numbers(text: str) -> set[str]:
     found = set()
     for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text):

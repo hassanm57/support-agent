@@ -16,7 +16,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
 from app.config import Settings
-from app.guards import as_evidence, must_escalate, unsupported_claims
+from app.guards import as_evidence, is_stalling, must_escalate, unsupported_claims
 from app.llm import LLM
 from app.models import Customer
 from app.prompts import system_prompt
@@ -151,6 +151,8 @@ def check(state: State, runtime: Runtime[Deps]) -> dict:
         problems = unsupported_claims(state["draft"], state["evidence"], order_was_changed=False)
         if not state["draft"]:
             problems.append("the reply is empty")
+        if is_stalling(state["draft"]):
+            problems.append("it says you will check something, but you must call the tool now")
         span.update(output=problems or "ok")
     deps.reply.check_failures += problems
     if not problems:

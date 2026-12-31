@@ -81,6 +81,15 @@ def test_history_is_sent_on_the_next_turn(client):
     assert contents == ["Hello there", "Hi, how can I help?", "Thanks"]
 
 
+def test_history_includes_earlier_tool_calls(client):
+    sign_in(client)
+    data, _ = say(client, "My orders?", ("list_my_orders", {}), "You have three orders.")
+    _, llm = say(client, "Thanks", "Any time.", conversation_id=data["conversation_id"])
+    roles = [m["role"] for m in llm.requests[0]["messages"]]
+    assert roles == ["system", "user", "assistant", "tool", "assistant", "user"]
+    assert "ORD-1024" in llm.requests[0]["messages"][3]["content"]
+
+
 def test_conversations_are_private(client):
     sign_in(client)
     data, _ = say(client, "Hello", "Hi!")

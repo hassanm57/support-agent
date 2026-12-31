@@ -1,6 +1,6 @@
 import pytest
 
-from app.guards import must_escalate, unsupported_claims
+from app.guards import is_stalling, must_escalate, unsupported_claims
 
 
 @pytest.mark.parametrize(
@@ -73,3 +73,8 @@ def test_supported_replies_pass(reply):
 )
 def test_invented_claims_are_caught(reply):
     assert unsupported_claims(reply, EVIDENCE, False)
+
+
+def test_stalling_is_caught():
+    assert is_stalling("I'll check the return policy for your keyboard. One moment please.")
+    assert not is_stalling("Your order is delayed. Would you like me to create a ticket?")
