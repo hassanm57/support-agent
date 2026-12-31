@@ -25,6 +25,9 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.8",
 ]
+e2e = [
+    "playwright>=1.66.1",
+]
 eval = [
     "deepeval>=4.3.7",
 ]
