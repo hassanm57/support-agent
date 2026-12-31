@@ -1,6 +1,6 @@
 import pytest
 
-from app.guards import is_stalling, must_escalate, unsupported_claims
+from app.guards import claims_ticket, is_stalling, must_escalate, unsupported_claims
 
 
 @pytest.mark.parametrize(
@@ -80,3 +80,15 @@ def test_stalling_is_caught():
     assert is_stalling("I'll check the return policy for your keyboard. One moment please.")
     assert is_stalling("Would you like me to check the warranty policy?")
     assert not is_stalling("Your order is delayed. Would you like me to create a ticket?")
+
+
+def test_ticket_claims():
+    assert claims_ticket("I\u2019ve escalated this to a support agent.")
+    assert claims_ticket("A ticket has been created for this issue.")
+    assert not claims_ticket("I can create a ticket for you. Would you like that?")
+
+
+def test_dates_and_ids_do_not_support_amounts():
+    evidence = ["due 2026-12-30, 30 December, ORD-30"]
+    assert unsupported_claims("You have 30 days.", evidence, False)
+    assert not unsupported_claims("You have 30 days.", ["within 30 days"], False)

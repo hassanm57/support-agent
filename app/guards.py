@@ -65,7 +65,7 @@ _FALSE_CLAIMS = {
     ),
     "promises when support will reply; say they aim to": re.compile(
         r"\bwill (contact|reply|respond|get back|reach out|be in touch|call|email)\b"
-        r"[^.!?]*\bwithin\b",
+        r"[^.!?]*\bwithin\b|\b(get back to|contact|reply to|call|email) you within\b",
         re.IGNORECASE,
     ),
     "says an order was already changed": re.compile(
@@ -84,9 +84,29 @@ _STALLING = re.compile(
 )
 
 
+_TICKET_CLAIM = re.compile(
+    r"\b(ticket|request|case)\b[^.!?]{0,40}\b(has been|have been|was|is now) "
+    r"(created|opened|raised|submitted|escalated)\b|"
+    r"\b(i|we)('ve| have)? (just )?(created|opened|raised|escalated|passed (this|it|you))\b",
+    re.IGNORECASE,
+)
+
+
+def claims_ticket(reply: str) -> bool:
+    return bool(_TICKET_CLAIM.search(reply.replace("\u2019", "'")))
+
+
 def is_stalling(reply: str) -> bool:
     """Promises to look something up. Nothing happens after a reply, so that is a dead end."""
     return bool(_STALLING.search(reply.replace("\u2019", "'")))
+
+
+_DATES_AND_IDS = re.compile(
+    r"\b\d{4}-\d{2}-\d{2}\b|\b[A-Z]{3}-\d+\b|"
+    r"\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|"
+    r"December)\b",
+    re.IGNORECASE,
+)
 
 
 def _numbers(text: str) -> set[str]:
@@ -100,7 +120,8 @@ def _numbers(text: str) -> set[str]:
 def unsupported_claims(reply: str, evidence: list[str], order_was_changed: bool) -> list[str]:
     """Facts in the reply that no tool result or customer message contains."""
     source = "\n".join(evidence)
-    known = _numbers(source)
+    # Dates and IDs must not vouch for amounts: 2026-12-30 does not support "30 days".
+    known = _numbers(_DATES_AND_IDS.sub(" ", source))
     problems = []
     for fact in dict.fromkeys(m.group(0) for m in _FACTS.finditer(reply)):
         if re.match(r"(ORD|TKT)-", fact, re.IGNORECASE):
@@ -112,6 +133,8 @@ def unsupported_claims(reply: str, evidence: list[str], order_was_changed: bool)
     for sentence in re.split(r"(?<=[.!?])\s+", reply):
         for problem, pattern in _FALSE_CLAIMS.items():
             if order_was_changed and "changed" in problem:
+                continue
+            if "aim" in problem and re.search(r"\b(aims?|target)\b", sentence, re.IGNORECASE):
                 continue
             if pattern.search(sentence) and not _NEGATED.search(sentence):
                 problems.append(problem)
