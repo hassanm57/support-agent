@@ -36,7 +36,11 @@ def _read(kind: str, value: str | None) -> dict | None:
 
 def set_cookie(response: Response, kind: str, data: dict) -> None:
     response.set_cookie(
-        kind, _signer(kind).dumps(data), max_age=MAX_AGE, httponly=True, samesite="strict",
+        kind,
+        _signer(kind).dumps(data),
+        max_age=MAX_AGE,
+        httponly=True,
+        samesite="strict",
         secure=get_settings().cookie_secure,
     )
 
